@@ -1,0 +1,8 @@
+/dist
+/node_modules
+/coverage
+.env
+*.log
+.DS_Store
+.yarn/*
+!.yarn/releases
