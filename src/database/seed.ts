@@ -3,8 +3,9 @@ import * as bcrypt from 'bcrypt';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import * as schema from './schema';
+import { PRIVILEGES } from '../auth/privileges';
 
-dotenv.config();
+dotenv.config({ path: ['.env', '.env.local'] });
 
 async function main() {
   const url = process.env.DATABASE_URL;
@@ -21,8 +22,22 @@ async function main() {
 
   await db
     .insert(schema.users)
-    .values({ username, passwordHash: await bcrypt.hash(password, 10) })
-    .onConflictDoNothing({ target: schema.users.username });
+    .values({
+      username,
+      passwordHash: await bcrypt.hash(password, 10),
+      isSuperAdmin: true,
+      allPrivileges: true,
+      privileges: [...PRIVILEGES],
+    })
+    .onConflictDoUpdate({
+      target: schema.users.username,
+      set: {
+        isSuperAdmin: true,
+        allPrivileges: true,
+        privileges: [...PRIVILEGES],
+        updatedAt: new Date(),
+      },
+    });
 
   await db
     .insert(schema.locations)

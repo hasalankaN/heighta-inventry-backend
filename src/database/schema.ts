@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import type { Privilege } from '../auth/privileges';
 import {
   boolean,
   check,
@@ -69,6 +70,13 @@ export const users = pgTable('users', {
   username: varchar('username', { length: 100 }).notNull().unique(),
   passwordHash: varchar('password_hash', { length: 255 }).notNull(),
   isActive: boolean('is_active').notNull().default(true),
+  isSuperAdmin: boolean('is_super_admin').notNull().default(false),
+  allPrivileges: boolean('all_privileges').notNull().default(false),
+  privileges: text('privileges')
+    .array()
+    .$type<Privilege[]>()
+    .notNull()
+    .default(sql`'{}'::text[]`),
   ...timestamps(),
 });
 

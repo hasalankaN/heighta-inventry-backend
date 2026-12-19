@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
+import { AdminsModule } from './admins/admins.module';
 import { AuthModule } from './auth/auth.module';
 import { BrandsModule } from './brands/brands.module';
 import { ChemicalsModule } from './chemicals/chemicals.module';
@@ -21,10 +22,11 @@ import { TransfersModule } from './transfers/transfers.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true, envFilePath: '.env' }),
+    ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env', '.env.local'] }),
     DatabaseModule,
     EmailModule,
     AuthModule,
+    AdminsModule,
     LocationsModule,
     BrandsModule,
     ChemicalsModule,

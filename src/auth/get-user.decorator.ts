@@ -1,8 +1,12 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
+import type { Privilege } from './privileges';
 
 export interface AuthUser {
   sub: string;
   username: string;
+  isSuperAdmin: boolean;
+  allPrivileges: boolean;
+  privileges: Privilege[];
 }
 
 /** @GetUser() -> whole user, @GetUser('sub') -> user id */

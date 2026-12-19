@@ -6,3 +6,5 @@
 .DS_Store
 .yarn/*
 !.yarn/releases
+.neon
+.env.local

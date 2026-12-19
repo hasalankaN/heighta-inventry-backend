@@ -1,11 +1,13 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { RequirePrivilege } from '../auth/privileges';
 import { PaginationDto } from '../common/pagination';
 import { ChemicalsService } from './chemicals.service';
 import { CreateChemicalDto, UpdateChemicalDto } from './dto/chemical.dto';
 
 @ApiTags('Chemicals')
 @ApiBearerAuth()
+@RequirePrivilege('chemicals')
 @Controller('chemicals')
 export class ChemicalsController {
   constructor(private readonly service: ChemicalsService) {}

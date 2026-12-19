@@ -32,12 +32,16 @@ export type Executor = Pick<
         if (!connectionString) {
           throw new Error('DATABASE_URL is not defined in environment variables');
         }
+        const sslEnv = config.get<string>('DATABASE_SSL');
+        const ssl =
+          sslEnv === 'true'
+            ? { rejectUnauthorized: false }
+            : sslEnv === 'false'
+              ? false
+              : undefined;
         return new Pool({
           connectionString,
-          ssl:
-            config.get<string>('DATABASE_SSL') === 'true'
-              ? { rejectUnauthorized: false }
-              : false,
+          ssl,
         });
       },
     },

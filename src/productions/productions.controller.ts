@@ -1,11 +1,13 @@
 import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { GetUser } from '../auth/get-user.decorator';
+import { RequirePrivilege } from '../auth/privileges';
 import { CreateProductionDto, ListProductionsDto } from './dto/production.dto';
 import { ProductionsService } from './productions.service';
 
 @ApiTags('Productions')
 @ApiBearerAuth()
+@RequirePrivilege('productions')
 @Controller('productions')
 export class ProductionsController {
   constructor(private readonly service: ProductionsService) {}

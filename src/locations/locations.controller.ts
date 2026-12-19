@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { RequirePrivilege } from '../auth/privileges';
 import { ActivePaginationDto } from '../common/pagination';
 import { UpdateStatusDto } from '../common/status.dto';
 import { CreateLocationDto, UpdateLocationDto } from './dto/location.dto';
@@ -7,6 +8,7 @@ import { LocationsService } from './locations.service';
 
 @ApiTags('Locations')
 @ApiBearerAuth()
+@RequirePrivilege('locations')
 @Controller('locations')
 export class LocationsController {
   constructor(private readonly service: LocationsService) {}

@@ -6,6 +6,7 @@ import { eq } from 'drizzle-orm';
 import { DATABASE_CONNECTION, Db } from '../database/database.module';
 import { users } from '../database/schema';
 import { LoginDto } from './dto/login.dto';
+import { PRIVILEGES } from './privileges';
 
 @Injectable()
 export class AuthService {
@@ -33,16 +34,40 @@ export class AuthService {
         expiresIn: (this.config.get<string>('JWT_EXPIRES_IN') ?? '1d') as JwtSignOptions['expiresIn'],
       },
     );
-    return { accessToken, user: { id: user.id, username: user.username } };
+    const effectivePrivileges =
+      user.isSuperAdmin || user.allPrivileges ? [...PRIVILEGES] : user.privileges;
+
+    return {
+      accessToken,
+      user: {
+        id: user.id,
+        username: user.username,
+        isSuperAdmin: user.isSuperAdmin,
+        allPrivileges: user.allPrivileges,
+        privileges: effectivePrivileges,
+      },
+    };
   }
 
   async me(userId: string) {
     const [user] = await this.db
-      .select({ id: users.id, username: users.username, isActive: users.isActive, createdAt: users.createdAt })
+      .select({
+        id: users.id,
+        username: users.username,
+        isActive: users.isActive,
+        isSuperAdmin: users.isSuperAdmin,
+        allPrivileges: users.allPrivileges,
+        privileges: users.privileges,
+        createdAt: users.createdAt,
+      })
       .from(users)
       .where(eq(users.id, userId))
       .limit(1);
     if (!user) throw new UnauthorizedException('User not found');
-    return user;
+    return {
+      ...user,
+      privileges:
+        user.isSuperAdmin || user.allPrivileges ? [...PRIVILEGES] : user.privileges,
+    };
   }
 }

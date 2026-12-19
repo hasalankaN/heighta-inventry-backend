@@ -1,6 +1,7 @@
 import {
   CanActivate,
   ExecutionContext,
+  ForbiddenException,
   Inject,
   Injectable,
   UnauthorizedException,
@@ -11,6 +12,12 @@ import { JwtService } from '@nestjs/jwt';
 import { eq } from 'drizzle-orm';
 import { DATABASE_CONNECTION, Db } from '../database/database.module';
 import { users } from '../database/schema';
+import {
+  hasPrivilege,
+  PRIVILEGES,
+  Privilege,
+  REQUIRE_PRIVILEGE_KEY,
+} from './privileges';
 import { IS_PUBLIC_KEY } from './public.decorator';
 
 /** Registered globally (APP_GUARD): every route needs a JWT unless @Public(). */
@@ -49,7 +56,14 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     const [user] = await this.db
-      .select({ id: users.id, username: users.username, isActive: users.isActive })
+      .select({
+        id: users.id,
+        username: users.username,
+        isActive: users.isActive,
+        isSuperAdmin: users.isSuperAdmin,
+        allPrivileges: users.allPrivileges,
+        privileges: users.privileges,
+      })
       .from(users)
       .where(eq(users.id, payload.sub))
       .limit(1);
@@ -57,7 +71,24 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('User not found or deactivated');
     }
 
-    req.user = { sub: user.id, username: user.username };
+    const requiredPrivilege = this.reflector.getAllAndOverride<Privilege>(
+      REQUIRE_PRIVILEGE_KEY,
+      [context.getHandler(), context.getClass()],
+    );
+    if (requiredPrivilege && !hasPrivilege(user, requiredPrivilege)) {
+      throw new ForbiddenException(
+        `Missing required privilege: ${requiredPrivilege}`,
+      );
+    }
+
+    req.user = {
+      sub: user.id,
+      username: user.username,
+      isSuperAdmin: user.isSuperAdmin,
+      allPrivileges: user.allPrivileges,
+      privileges:
+        user.isSuperAdmin || user.allPrivileges ? [...PRIVILEGES] : user.privileges,
+    };
     return true;
   }
 }

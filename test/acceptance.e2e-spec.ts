@@ -121,6 +121,8 @@ describe('Chemical inventory - acceptance tests', () => {
     await db.insert(schema.users).values({
       username: 'admin',
       passwordHash: await bcrypt.hash('Test12345!', 4),
+      isSuperAdmin: true,
+      allPrivileges: true,
     });
     const locs = await db
       .insert(schema.locations)

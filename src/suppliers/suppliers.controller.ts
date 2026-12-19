@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { RequirePrivilege } from '../auth/privileges';
 import { ActivePaginationDto } from '../common/pagination';
 import { UpdateStatusDto } from '../common/status.dto';
 import { CreateSupplierDto, UpdateSupplierDto } from './dto/supplier.dto';
@@ -7,6 +8,7 @@ import { SuppliersService } from './suppliers.service';
 
 @ApiTags('Suppliers')
 @ApiBearerAuth()
+@RequirePrivilege('suppliers')
 @Controller('suppliers')
 export class SuppliersController {
   constructor(private readonly service: SuppliersService) {}
