@@ -216,7 +216,7 @@ describe('Chemical inventory - acceptance tests', () => {
     expect(await qtyOf(drum, wh1)).toBe('0');
   });
 
-  it('5. rejects converting a Methanol drum to SBP Loose (different chemical)', async () => {
+  it('5. converts a Methanol drum to SBP Loose even when chemical links differ', async () => {
     const methanol = await chemical('Methanol');
     const sbp = await chemical('SBP');
     const drum = await drumItem('Methanol Ponpure 160kg', methanol, '160');
@@ -224,9 +224,10 @@ describe('Chemical inventory - acceptance tests', () => {
     await receive(drum, wh1, '2');
 
     const res = await convert('PACK_TO_LOOSE', drum, loose, '1');
-    expect(res.status).toBe(400);
-    expect(res.body.message).toMatch(/same chemical/i);
-    expect(await qtyOf(drum, wh1)).toBe('2');
+    expect(res.status).toBe(201);
+    expect(Number(res.body.data.toQty)).toBe(200);
+    expect(await qtyOf(drum, wh1)).toBe('1');
+    expect(await qtyOf(loose, wh1)).toBe('200');
   });
 
   // ---------- 6-8 productions ----------

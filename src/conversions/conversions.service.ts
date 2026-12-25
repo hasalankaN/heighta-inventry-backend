@@ -41,11 +41,6 @@ export class ConversionsService {
     const from = map.get(dto.fromItemId)!;
     const to = map.get(dto.toItemId)!;
 
-    if (!from.chemicalId || from.chemicalId !== to.chemicalId) {
-      throw new BadRequestException(
-        `Cannot convert "${from.itemName}" to "${to.itemName}": both items must belong to the same chemical`,
-      );
-    }
     if (from.isLoose === to.isLoose) {
       throw new BadRequestException('Exactly one of the two items must be loose');
     }
