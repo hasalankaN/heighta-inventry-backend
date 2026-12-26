@@ -52,6 +52,7 @@ export class DashboardService {
       [conversionCount],
       [productionCount],
       recentMovements,
+      lowStocks,
     ] = await Promise.all([
       this.count(items, eq(items.isActive, true)),
       this.count(locations, eq(locations.isActive, true)),
@@ -91,6 +92,31 @@ export class DashboardService {
         .innerJoin(locations, eq(locations.id, stockMovements.locationId))
         .orderBy(desc(stockMovements.createdAt))
         .limit(10),
+      this.db
+        .select({
+          itemId: items.id,
+          itemCode: items.itemCode,
+          itemName: items.itemName,
+          uom: items.uom,
+          isLoose: items.isLoose,
+          totalQty: sql<string>`coalesce(sum(${stock.qty}), 0)::text`,
+          threshold: sql<string>`coalesce(${items.lowStockAlertLevel}, case when ${items.isLoose} then 100 else 5 end)::text`,
+        })
+        .from(items)
+        .leftJoin(stock, eq(stock.itemId, items.id))
+        .where(eq(items.isActive, true))
+        .groupBy(
+          items.id,
+          items.itemCode,
+          items.itemName,
+          items.uom,
+          items.isLoose,
+          items.lowStockAlertLevel,
+        )
+        .having(
+          sql`coalesce(sum(${stock.qty}), 0) <= coalesce(${items.lowStockAlertLevel}, case when ${items.isLoose} then 100 else 5 end)`,
+        )
+        .orderBy(sql`coalesce(sum(${stock.qty}), 0) asc`),
     ]);
 
     return {
@@ -109,6 +135,7 @@ export class DashboardService {
         productions: productionCount.count,
       },
       recentMovements,
+      lowStocks,
     };
   }
 }

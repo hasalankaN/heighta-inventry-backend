@@ -60,6 +60,13 @@ export class CreateItemDto {
       'How much loose stock ONE unit of this packed item equals, in the loose item\'s UOM. Entered by the user.',
   })
   looseEquivalent?: string | null;
+
+  @QtyField({
+    optional: true,
+    example: '100',
+    description: 'Optional threshold for Dashboard low-stock alerts.',
+  })
+  lowStockAlertLevel?: string | null;
 }
 
 export class UpdateItemDto extends PartialType(CreateItemDto) {}

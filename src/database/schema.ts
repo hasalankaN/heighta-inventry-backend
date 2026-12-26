@@ -114,6 +114,7 @@ export const items = pgTable('items', {
   isLoose: boolean('is_loose').notNull().default(false),
   // How much loose stock ONE unit of this item equals (in the loose item's UOM).
   looseEquivalent: qty('loose_equivalent'),
+  lowStockAlertLevel: qty('low_stock_alert_level'),
   isActive: boolean('is_active').notNull().default(true),
   ...timestamps(),
 });
